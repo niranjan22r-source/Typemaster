@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeMaster – Learn touch typing</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#12132a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12132a;--panel:#1c1e3d;--line:#2d3060;--tx:#e9e8ff;--dim:#7c7fb0;--ok:#7ee8c7;--bad:#ff6b8b;--ac:#ffc46b;--ac2:#9d8cff;color-scheme:dark}
+:root[data-theme=light]{--bg:#f1f0fb;--panel:#fff;--line:#d9d6f2;--tx:#25244a;--dim:#85829f;--ok:#0e9f77;--bad:#e0345c;--ac:#d98200;--ac2:#6a55e8;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(circle at 15% 0,rgba(157,140,255,.18),transparent 40%),radial-gradient(circle at 90% 90%,rgba(255,196,107,.1),transparent 40%)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:.55rem 1rem;border-radius:12px;transition:.15s}
+button:hover{border-color:var(--ac2)}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+header{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.6rem;letter-spacing:-.03em;margin-right:auto}
+.logo i{font-style:normal;display:inline-block;background:var(--ac);color:#12132a;padding:0 .35em;border-radius:8px;margin-right:.2em;transform:rotate(-4deg)}
+nav{display:flex;gap:.4rem;flex-wrap:wrap}
+main{max-width:1000px;margin:0 auto;padding:1rem 1.5rem 4rem}
+h2{font-size:2rem;letter-spacing:-.02em;margin-bottom:.3rem}
+.sub{color:var(--dim);margin-bottom:1.5rem}
+.view{display:none}.view.show{display:block}
+.tier{margin-bottom:1.8rem}
+.tier h3{font-size:1.15rem;margin-bottom:.6rem;display:flex;gap:.6rem;align-items:baseline}
+.tier h3 small{color:var(--dim);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem}
+.lesson{text-align:left;padding:1rem;border-radius:16px;display:flex;flex-direction:column;gap:.3rem}
+.lesson b{font-size:1.02rem}.lesson span{color:var(--dim);font-size:.85rem}
+.lesson .st{color:var(--ac);letter-spacing:.15em}
+.lesson:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:flex;gap:2rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
+.stats div{display:flex;flex-direction:column}.stats b{font-size:2.2rem;color:var(--ac)}.stats span{color:var(--dim);font-size:.8rem}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:1.2rem}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ok));transition:width .2s}
+#text{font-family:'JetBrains Mono',monospace;font-size:1.55rem;line-height:2.3rem;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.5rem 1.8rem;max-height:11.5rem;overflow:hidden;position:relative;user-select:none;word-break:break-word}
+#text span{color:var(--dim);border-radius:3px}
+#text .ok{color:var(--ok)}#text .bad{color:var(--bad);background:rgba(255,107,139,.18)}
+#text .cur{background:var(--ac);color:#12132a;animation:blink 1s infinite}
+@keyframes blink{50%{background:transparent;color:var(--tx)}}
+.hint{text-align:center;color:var(--dim);margin:.8rem 0;min-height:1.4rem}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}.opts em{color:var(--dim);font-style:normal;margin:0 .3rem 0 .8rem}
+#kb{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:1.2rem}
+.row{display:flex;gap:6px}
+.k{width:48px;height:48px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:.95rem;border-bottom-width:3px;transition:.08s}
+.k.w{width:90px}.k.sp{width:340px}
+.k[data-f="0"]{border-color:#9d8cff66}.k[data-f="1"]{border-color:#7ee8c766}.k[data-f="2"]{border-color:#ffc46b66}.k[data-f="3"]{border-color:#ff6b8b66}
+.k.next{background:var(--ac);color:#12132a;transform:translateY(2px);box-shadow:0 0 22px var(--ac)}
+.k.hit{background:var(--ok);color:#12132a}.k.miss{background:var(--bad)}
+.hide-kb #kb{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.3rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse}td,th{padding:.6rem .4rem;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+canvas{width:100%;height:200px}
+.modal{position:fixed;inset:0;background:rgba(5,5,20,.7);display:none;place-items:center;z-index:9;padding:1rem}.modal.show{display:grid}
+.modal .card{max-width:520px;width:100%;text-align:center}.modal h2{margin-bottom:1rem}
+.modal .stats{justify-content:center}
+.acts{display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+input.name{background:var(--panel);border:1px solid var(--line);color:var(--tx);padding:.5rem .8rem;border-radius:12px;font:inherit;width:140px}
+.tips li{margin:.5rem 0 .5rem 1.2rem;color:var(--dim)}.tips b{color:var(--tx)}
+@media(max-width:700px){.k{width:26px;height:34px;font-size:.7rem}.k.w{width:50px}.k.sp{width:170px}#text{font-size:1.1rem;line-height:1.8rem}header{padding:1rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>T</i>ypeMaster</div>
+  <nav>
+    <button data-v="learn" class="on">Lessons</button>
+    <button data-v="test">Speed test</button>
+    <button data-v="stats">My progress</button>
+    <button data-v="board">Leaderboard</button>
+    <button data-v="tips">Posture guide</button>
+  </nav>
+  <button id="themeBtn" title="Toggle theme">Theme</button>
+  <button id="soundBtn" title="Toggle key sounds">Sound: on</button>
+</header>
+<main>
+  <section id="learn" class="view show">
+    <h2>Learn to type, step by step</h2>
+    <p class="sub">Score 85% accuracy or higher to unlock the next lesson. Earn up to 3 stars for speed.</p>
+    <div id="tiers"></div>
+  </section>
+
+  <section id="test" class="view">
+    <h2 id="tTitle">Speed test</h2>
+    <p class="sub" id="tSub">Pick a duration and a text style, then start typing.</p>
+    <div id="testOpts">
+      <div class="opts"><em>Time</em><span id="durs"></span><em>Text</em><span id="kinds"></span><button id="kbBtn">Keyboard: on</button></div>
+    </div>
+    <div class="stats"><div><b id="wpm">0</b><span>words per minute</span></div><div><b id="acc">100</b><span>% accuracy</span></div><div><b id="time">0</b><span id="timeLbl">seconds</span></div></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="text" tabindex="0"></div>
+    <div class="hint" id="hint">Start typing to begin. Backspace fixes mistakes. Esc restarts.</div>
+    <div id="kb"></div>
+  </section>
+
+  <section id="stats" class="view">
+    <h2>Your progress</h2><p class="sub">Everything is saved in this browser.</p>
+    <div class="stats" id="sum"></div>
+    <div class="card"><canvas id="chart" width="900" height="200"></canvas></div>
+    <div class="card"><table><thead><tr><th>When</th><th>Mode</th><th>WPM</th><th>Accuracy</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="card"><h3>Keys to practice</h3><p class="sub" id="weakList"></p><button id="weakBtn">Practice weak keys</button></div>
+    <button id="reset">Reset all progress</button>
+  </section>
+
+  <section id="board" class="view">
+    <h2>Leaderboard</h2><p class="sub">Top speed tests from everyone using this server.</p>
+    <div class="card"><table><thead><tr><th>#</th><th>Name</th><th>WPM</th><th>Accuracy</th><th>Mode</th></tr></thead><tbody id="lb"></tbody></table></div>
+  </section>
+
+  <section id="tips" class="view">
+    <h2>Posture and technique</h2><p class="sub">Good habits make you faster than any drill.</p>
+    <div class="card"><ul class="tips">
+      <li><b>Home row:</b> rest your fingers on A S D F and J K L ; with thumbs on the space bar. Feel the bumps on F and J.</li>
+      <li><b>Eyes on screen:</b> never look at your hands. The on-screen keyboard shows you where to reach.</li>
+      <li><b>Sit tall:</b> back straight, feet flat, elbows at about 90 degrees, wrists floating, screen at eye level.</li>
+      <li><b>Accuracy first:</b> speed follows accuracy. Slow down until you hit 95%, then push the pace.</li>
+      <li><b>Return home:</b> after each reach, bring the finger back to its home key.</li>
+      <li><b>Short daily practice:</b> 15 focused minutes a day beats one long weekend session.</li>
+      <li><b>Finger colors:</b> purple is the pinky and ring, green is middle, amber is index, coral is the thumb zone.</li>
+    </ul></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card">
+  <h2 id="mTitle">Done!</h2><div class="stats"><div><b id="rW">0</b><span>WPM</span></div><div><b id="rA">0</b><span>% accuracy</span></div><div><b id="rS"></b><span id="rL"></span></div></div>
+  <p id="rMsg" class="sub"></p>
+  <div id="submitBox" style="display:none"><input class="name" id="nm" maxlength="16" placeholder="Your name"> <button id="subBtn">Post to leaderboard</button></div>
+  <div class="acts"><button id="again">Try again</button><button id="nextBtn" class="on">Next lesson</button><button id="closeBtn">Close</button></div>
+</div></div>
+
+<script>
+// ---------- Lessons ----------
+const rep=(w,n=10)=>Array.from({length:n},(_,i)=>w[(i*7+3)%w.length]).join(' ');
+const mk=(chars,len=60)=>{let s='';for(let i=0;i<len;i++){let w='';const l=2+Math.floor(Math.random()*3);for(let j=0;j<l;j++)w+=chars[Math.floor(Math.random()*chars.length)];s+=w+' '}return s.trim()};
+const W={
+common:"the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us".split(' '),
+long:"keyboard practice improve consistent accuracy rhythm progress challenge language computer knowledge important development environment communication information experience different together government question business remember beautiful everything something sometimes perfectly".split(' ')};
+const LESSONS=[
+{tier:'Beginner',sub:'Meet the home row',items:[
+ {n:'Home row: index',d:'F and J',g:()=>mk('fj',50),wpm:10},
+ {n:'Home row: all',d:'A S D F J K L ;',g:()=>mk('asdfjkl;',70),wpm:12},
+ {n:'Home row words',d:'Real words',g:()=>'sad lad fall flask dad ask all add salad glass flag jag shall hall'.split(' ').sort(()=>Math.random()-.5).join(' '),wpm:14},
+ {n:'Top row',d:'Q W E R T Y U I O P',g:()=>mk('qwertyuiop',70),wpm:14},
+ {n:'Bottom row',d:'Z X C V B N M , .',g:()=>mk('zxcvbnm,.',70),wpm:14}]},
+{tier:'Intermediate',sub:'Build fluency',items:[
+ {n:'Short words',d:'Most common words',g:()=>rep(W.common.slice(0,60),20),wpm:22},
+ {n:'Capital letters',d:'Shift and capitals',g:()=>W.common.slice(0,40).map(w=>Math.random()<.4?w[0].toUpperCase()+w.slice(1):w).slice(0,20).join(' '),wpm:22},
+ {n:'Number row',d:'1 2 3 4 5 6 7 8 9 0',g:()=>mk('1234567890',60),wpm:20},
+ {n:'Mixed words',d:'200 common words',g:()=>shuffle(W.common).slice(0,28).join(' '),wpm:28}]},
+{tier:'Advanced',sub:'Sentences and punctuation',items:[
+ {n:'Punctuation',d:"Commas, periods, quotes",g:()=>"Well, it works. Yes, really! \"Fine,\" she said; then left. Why? Because it's true.",wpm:30},
+ {n:'Long words',d:'Stretch your fingers',g:()=>shuffle(W.long).slice(0,14).join(' '),wpm:32},
+ {n:'Sentences',d:'Flowing text',g:()=>"The quick brown fox jumps over the lazy dog. Practice makes progress, and progress makes confidence. Keep your eyes on the screen and your fingers on the keys.",wpm:36}]},
+{tier:'Professional',sub:'Speed and endurance',items:[
+ {n:'Symbols',d:'! @ # $ % & * ( ) - = + ?',g:()=>mk('!@#$%&*()-=+?',55),wpm:30},
+ {n:'Code snippets',d:'Brackets and operators',g:()=>"const sum = (a, b) => { return a + b; }; if (x >= 10 && y !== 0) { items.map(i => i * 2); }",wpm:38},
+ {n:'Paragraph sprint',d:'Real prose, no pauses',g:()=>"Touch typing is a skill built on muscle memory. When each finger knows its territory, your mind is free to focus on ideas rather than keys. The result is faster writing, fewer errors, and less strain on your eyes and neck over a long working day.",wpm:45},
+ {n:'Master challenge',d:'Everything combined',g:()=>shuffle(W.common).slice(0,10).map((w,i)=>i%3==0?w[0].toUpperCase()+w.slice(1)+',':w).join(' ')+' 2026 #typing @pro (100%) $50.',wpm:55}]}];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---------- Storage ----------
+const store=JSON.parse(localStorage.getItem('tm')||'{"done":{},"hist":[],"name":"","theme":"dark","sound":true,"kb":true}');
+const persist=()=>localStorage.setItem('tm',JSON.stringify(store));store.weak=store.weak||{};
+document.documentElement.dataset.theme=store.theme;
+
+// ---------- Keyboard ----------
+const ROWS=[["`1234567890-=","bs"],["qwertyuiop[]\\"],["asdfghjkl;'","en"],["zxcvbnm,./"]];
+const FING={q:0,a:0,z:0,1:0,'`':0,w:0,s:0,x:0,2:0,e:1,d:1,c:1,3:1,r:2,f:2,v:2,t:2,g:2,b:2,4:2,5:2,y:2,h:2,n:2,u:2,j:2,m:2,6:2,7:2,i:1,k:1,',':1,8:1,o:0,l:0,'.':0,9:0,p:0,';':0,'/':0,0:0,'-':0,'=':0,'[':0,']':0,"'":0,'\\':0};
+const SH={'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
+const kb=document.getElementById('kb');
+ROWS.forEach((r,ri)=>{const row=document.createElement('div');row.className='row';
+ if(ri==1){row.append(Object.assign(document.createElement('div'),{className:'k w',textContent:'tab'}))}
+ for(const c of r[0]){const k=document.createElement('div');k.className='k';k.dataset.k=c;k.dataset.f=FING[c];k.textContent=c;row.append(k)}
+ if(ri==0)row.append(Object.assign(document.createElement('div'),{className:'k w',textContent:'⌫'}));
+ if(ri==3){const s=document.createElement('div');s.className='k w';s.dataset.k='shift';s.textContent='shift';row.prepend(s)}
+ kb.append(row)});
+const sp=document.createElement('div');sp.className='row';sp.innerHTML='<div class="k sp" data-k=" " data-f="3"></div>';kb.append(sp);
+const keyEl=c=>kb.querySelector(`[data-k="${CSS.escape(c)}"]`);
+function showNext(ch){kb.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!ch)return;
+ const up=ch!==ch.toLowerCase()||SH[ch];const base=SH[ch]||ch.toLowerCase();
+ keyEl(base)?.classList.add('next');if(up)keyEl('shift')?.classList.add('next');
+ const f=['pinky/ring finger','middle finger','index finger','thumb'][FING[base]??3];
+ document.getElementById('hint').textContent=ch===' '?'Press space with your thumb':`Reach with your ${f}`}
+function flash(ch,cls){const e=keyEl(SH[ch]||ch.toLowerCase());if(!e)return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),120)}
+
+// ---------- Sound ----------
+let ac;function beep(bad){if(!store.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=bad?'sawtooth':'triangle';o.frequency.value=bad?120:520+Math.random()*80;g.gain.value=.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.07);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)}catch{}}
+
+// ---------- Engine ----------
+const $=id=>document.getElementById(id);
+let S=null,mode=null,cfg={dur:60,kind:'words'},tick;
+const KINDS={words:()=>shuffle(W.common).concat(shuffle(W.common)).join(' '),long:()=>shuffle(W.long).concat(shuffle(W.long)).join(' '),
+ quotes:()=>"Simplicity is the ultimate sophistication. The only way to do great work is to love what you do. Stay hungry, stay foolish. Well done is better than well said. Fall seven times, stand up eight. ",
+ code:()=>"function add(a, b) { return a + b; } const items = [1, 2, 3].map(n => n * 2); for (let i = 0; i < 10; i++) { console.log(i); } if (a !== b && c >= d) { run(); } "};
+function start(text,m){mode=m;S={text,i:0,st:[],good:0,miss:{},keys:0,bad:0,t0:0,done:false};clearInterval(tick);
+ $('text').innerHTML=[...text].map(c=>`<span>${c===' '?'&nbsp;':c.replace('<','&lt;')}</span>`).join('');
+ $('text').scrollTop=0;mark();upd();showNext(text[0]);$('prog').style.width='0'}
+function mark(){const sp=$('text').children;if(sp[S.i])sp[S.i].classList.add('cur');
+ const cur=sp[S.i];if(cur&&cur.offsetTop-$('text').scrollTop>2*36+10)$('text').scrollTop=cur.offsetTop-36}
+function upd(){const el=S.t0?(Date.now()-S.t0)/60000:0;const good=S.good;
+ S.wpm=el>0?Math.round(good/5/el):0;S.acc=S.keys?Math.round((S.keys-S.bad)/S.keys*100):100;
+ $('wpm').textContent=S.wpm;$('acc').textContent=S.acc;
+ if(mode.t==='test'){$('time').textContent=S.t0?Math.max(0,cfg.dur-Math.floor((Date.now()-S.t0)/1000)):cfg.dur;$('prog').style.width=S.t0?Math.min(100,(Date.now()-S.t0)/10/cfg.dur)+'%':'0'}
+ else{$('time').textContent=S.t0?Math.floor((Date.now()-S.t0)/1000):0;$('prog').style.width=S.i/S.text.length*100+'%'}}
+function begin(){S.t0=Date.now();tick=setInterval(()=>{upd();if(mode.t==='test'&&Date.now()-S.t0>=cfg.dur*1000)finish()},200)}
+function finish(){if(S.done)return;S.done=true;clearInterval(tick);upd();
+ if(mode.t==='test'){const e=(Date.now()-S.t0)/60000;S.wpm=Math.round(S.good/5/Math.max(e,.05))}
+ const pb=Math.max(0,...store.hist.map(x=>x.w));Object.entries(S.miss).forEach(([k,v])=>{if(k!==' ')store.weak[k.toLowerCase()]=(store.weak[k.toLowerCase()]||0)+v});store.hist.push({d:Date.now(),m:mode.t==='test'?`${cfg.dur}s ${cfg.kind}`:mode.l.n,w:S.wpm,a:S.acc});
+ $('submitBox').style.display='none';$('nextBtn').style.display='none';$('rS').textContent='';$('rL').textContent='';
+ let msg=S.acc>=95?'Excellent control.':S.acc>=85?'Solid. Push accuracy higher.':'Slow down and aim for fewer mistakes.';if(S.wpm>pb&&pb>0)msg='New personal best! '+msg;
+ if(mode.t==='lesson'){const l=mode.l,pass=S.acc>=85&&S.wpm>=l.wpm*.6,stars=!pass?0:S.wpm>=l.wpm*1.3?3:S.wpm>=l.wpm?2:1;
+  const k=mode.id;if(pass&&(store.done[k]||0)<stars)store.done[k]=stars;
+  $('rS').textContent=pass?'★'.repeat(stars)+'☆'.repeat(3-stars):'—';$('rL').textContent='stars';
+  msg=pass?`Lesson complete! Target for 3 stars: ${Math.round(l.wpm*1.3)} WPM.`:`Need 85% accuracy and ${Math.round(l.wpm*.6)}+ WPM to pass.`;
+  $('nextBtn').style.display=pass?'':'none';$('mTitle').textContent=pass?'Lesson passed':'Keep practicing';renderLessons()}
+ else if(mode.t==='drill'){$('mTitle').textContent='Drill complete'}else{$('mTitle').textContent='Time!';$('submitBox').style.display=S.wpm>0?'block':'none';$('nm').value=store.name}
+ $('rW').textContent=S.wpm;$('rA').textContent=S.acc;$('rMsg').textContent=msg;persist();$('modal').classList.add('show')}
+document.addEventListener('keydown',e=>{
+ if($('modal').classList.contains('show')){if(e.key==='Enter'){e.preventDefault();($('nextBtn').style.display==='none'?$('again'):$('nextBtn')).click()}return}
+ if(!S||S.done||!mode||e.target.tagName==='INPUT'||document.querySelector('.view.show').id!=='test')return;
+ if(e.key==='Escape'){restart();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const sp=$('text').children;
+ if(e.key==='Backspace'){e.preventDefault();if(S.i>0){sp[S.i].classList.remove('cur');S.i--;if(S.st.pop()===1)S.good--;sp[S.i].className='cur'}upd();showNext(S.text[S.i]);return}
+ if(e.key.length!==1)return;e.preventDefault();
+ if(!S.t0)begin();
+ const want=S.text[S.i],ok=e.key===want;S.keys++;if(!ok)S.bad++;S.st.push(ok?1:0);if(ok)S.good++;else S.miss[want]=(S.miss[want]||0)+1;
+ sp[S.i].className=ok?'ok':'bad';S.i++;beep(!ok);flash(want,ok?'hit':'miss');
+ if(S.i>=S.text.length){if(mode.t==='test'){const more=KINDS[cfg.kind]();S.text+=' '+more;$('text').insertAdjacentHTML('beforeend',[...(' '+more)].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join(''))}else{upd();finish();return}}
+ mark();upd();showNext(S.text[S.i])});
+
+// ---------- UI ----------
+function renderLessons(){let html='',prevOk=true;
+ LESSONS.forEach((t,ti)=>{html+=`<div class="tier"><h3>${t.tier}<small>${t.sub}</small></h3><div class="grid">`;
+  t.items.forEach((l,li)=>{const id=`${ti}-${li}`,s=store.done[id]||0,open=prevOk;
+   html+=`<button class="lesson" data-id="${id}" ${open?'':'disabled'}><b>${l.n}</b><span>${l.d}</span><span class="st">${s?'★'.repeat(s)+'☆'.repeat(3-s):open?'Ready':'Locked'}</span><span>Goal ${l.wpm} WPM</span></button>`;
+   prevOk=s>0});html+='</div></div>'});
+ $('tiers').innerHTML=html;
+ $('tiers').querySelectorAll('.lesson').forEach(b=>b.onclick=()=>openLesson(b.dataset.id))}
+function openLesson(id){const[a,b]=id.split('-');const l=LESSONS[a].items[b];show('test');
+ $('tTitle').textContent=l.n;$('tSub').textContent=`${l.d}. Goal: ${l.wpm} WPM at 85% accuracy.`;$('testOpts').style.display='none';$('timeLbl').textContent='seconds elapsed';
+ start(l.g(),{t:'lesson',l,id})}
+function openTest(){$('tTitle').textContent='Speed test';$('tSub').textContent='Pick a duration and a text style, then start typing.';$('testOpts').style.display='';$('timeLbl').textContent='seconds left';
+ start(KINDS[cfg.kind](),{t:'test'})}
+function restart(){mode.t==='test'?start(KINDS[cfg.kind](),mode):start(mode.l.g(),mode)}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id===v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ 
+ if(v==='stats')renderStats();if(v==='board')renderBoard();clearInterval(tick);if(v==='learn')renderLessons()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='test')mode=null;show(b.dataset.v);if(b.dataset.v==='test'&&!mode)openTest()});
+$('durs').innerHTML=[30,60,120].map(d=>`<button data-d="${d}" class="${d==60?'on':''}">${d}s</button>`).join('');
+$('kinds').innerHTML=[['words','Common words'],['long','Long words'],['quotes','Quotes'],['code','Code']].map(([k,n])=>`<button data-k="${k}" class="${k=='words'?'on':''}">${n}</button>`).join('');
+$('durs').onclick=e=>{if(e.target.dataset.d){cfg.dur=+e.target.dataset.d;[...$('durs').children].forEach(b=>b.classList.toggle('on',b===e.target));openTest();e.target.blur()}};
+$('kinds').onclick=e=>{if(e.target.dataset.k){cfg.kind=e.target.dataset.k;[...$('kinds').children].forEach(b=>b.classList.toggle('on',b===e.target));openTest();e.target.blur()}};
+function applyKb(){document.body.classList.toggle('hide-kb',!store.kb);$('kbBtn').textContent='Keyboard: '+(store.kb?'on':'off')}
+$('kbBtn').onclick=e=>{store.kb=!store.kb;persist();applyKb();e.target.blur()};
+$('themeBtn').onclick=()=>{store.theme=store.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=store.theme;persist()};
+$('soundBtn').onclick=()=>{store.sound=!store.sound;$('soundBtn').textContent='Sound: '+(store.sound?'on':'off');persist()};
+$('soundBtn').textContent='Sound: '+(store.sound?'on':'off');
+$('closeBtn').onclick=()=>{$('modal').classList.remove('show')};
+$('again').onclick=()=>{$('modal').classList.remove('show');restart()};
+$('nextBtn').onclick=()=>{$('modal').classList.remove('show');const[a,b]=mode.id.split('-').map(Number);let n=LESSONS[a].items[b+1]?[a,b+1]:LESSONS[a+1]?[a+1,0]:null;n?openLesson(n.join('-')):show('learn')};
+$('subBtn').onclick=async()=>{store.name=$('nm').value.trim()||'Anonymous';persist();
+ try{const r=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:store.name,wpm:S.wpm,accuracy:S.acc,mode:`${cfg.dur}s ${cfg.kind}`})});
+ $('submitBox').innerHTML=r.ok?'Posted to the leaderboard.':'Could not post. Try again.'}catch{$('submitBox').textContent='Server not reachable.'}};
+$('reset').onclick=()=>{if(confirm('Delete all lessons and history?')){store.done={};store.hist=[];store.weak={};persist();renderStats()}};
+
+function renderStats(){const wk=Object.entries(store.weak).sort((a,b)=>b[1]-a[1]).slice(0,6);$('weakList').textContent=wk.length?wk.map(([k,v])=>k+' ('+v+')').join('   '):'No mistakes recorded yet. Finish a lesson to see which keys need work.';$('weakBtn').style.display=wk.length?'':'none';const h=store.hist,best=Math.max(0,...h.map(x=>x.w)),avg=h.length?Math.round(h.reduce((s,x)=>s+x.w,0)/h.length):0;
+ const days=[...new Set(h.map(x=>new Date(x.d).toDateString()))];let streak=0;for(let d=new Date();days.includes(d.toDateString());d.setDate(d.getDate()-1))streak++;
+ $('sum').innerHTML=`<div><b>${best}</b><span>best WPM</span></div><div><b>${avg}</b><span>average WPM</span></div><div><b>${h.length}</b><span>sessions</span></div><div><b>${streak}</b><span>day streak</span></div><div><b>${Object.values(store.done).length}</b><span>lessons passed</span></div>`;
+ $('hist').innerHTML=h.slice(-15).reverse().map(x=>`<tr><td>${new Date(x.d).toLocaleDateString()}</td><td>${x.m}</td><td>${x.w}</td><td>${x.a}%</td></tr>`).join('')||'<tr><td colspan=4>No sessions yet. Start a lesson to see your progress here.</td></tr>';
+ const c=$('chart'),g=c.getContext('2d');g.clearRect(0,0,900,200);const pts=h.slice(-30);if(pts.length<2)return;
+ const mx=Math.max(...pts.map(p=>p.w))+5,col=getComputedStyle(document.documentElement);g.strokeStyle=col.getPropertyValue('--ac2');g.lineWidth=3;g.beginPath();
+ pts.forEach((p,i)=>{const x=20+i*(860/(pts.length-1)),y=180-p.w/mx*160;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+ g.fillStyle=col.getPropertyValue('--ac');pts.forEach((p,i)=>{g.beginPath();g.arc(20+i*(860/(pts.length-1)),180-p.w/mx*160,4,0,7);g.fill()})}
+async function renderBoard(){try{const r=await (await fetch('/api/leaderboard')).json();
+ $('lb').innerHTML=r.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name.replace(/</g,'&lt;')}</td><td>${x.wpm}</td><td>${x.accuracy}%</td><td>${x.mode}</td></tr>`).join('')||'<tr><td colspan=5>No scores yet. Finish a speed test to post the first one.</td></tr>'}
+ catch{$('lb').innerHTML='<tr><td colspan=5>Leaderboard needs the Node server running.</td></tr>'}}
+$('weakBtn').onclick=()=>{const ks=Object.entries(store.weak).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]).join('');show('test');$('tTitle').textContent='Weak key drill';$('tSub').textContent='Your most-missed keys. Aim for 90% accuracy.';$('testOpts').style.display='none';$('timeLbl').textContent='seconds elapsed';start(mk(ks,70),{t:'drill',l:{n:'Weak keys',wpm:0,g:()=>mk(ks,70)}})};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+applyKb();renderLessons();
+</script>
+</body>
+</html>
